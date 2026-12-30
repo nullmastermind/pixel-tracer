@@ -1,0 +1,50 @@
+//! Smallest double v with floor(log10(v)) >= k according to glibc, for
+//! k = -22..22. log10 rounds its result, so this is up to a few units in the
+//! last place below the power of ten itself.
+pub const table = [45]f64{
+    0x1.e392010175ec3p-74, // 1e-22 -35 ulp
+    0x1.2e3b40a0e9b3ap-70, // 1e-21 -21 ulp
+    0x1.79ca10c924208p-67, // 1e-20 -27 ulp
+    0x1.d83c94fb6d28bp-64, // 1e-19 -33 ulp
+    0x1.2725dd1d24397p-60, // 1e-18 -21 ulp
+    0x1.70ef54646d47cp-57, // 1e-17 -27 ulp
+    0x1.cd2b297d8899bp-54, // 1e-16 -33 ulp
+    0x1.203af9ee7560bp-50, // 1e-15 -11 ulp
+    0x1.6849b86a12b8ep-47, // 1e-14 -13 ulp
+    0x1.c25c268497672p-44, // 1e-13 -16 ulp
+    0x1.19799812dea07p-40, // 1e-12 -10 ulp
+    0x1.5fd7fe1796489p-37, // 1e-11 -12 ulp
+    0x1.b7cdfd9d7bdabp-34, // 1e-10 -16 ulp
+    0x1.12e0be826d68bp-30, // 1e-9 -10 ulp
+    0x1.5798ee2308c2ep-27, // 1e-8 -12 ulp
+    0x1.ad7f29abcaf41p-24, // 1e-7 -7 ulp
+    0x1.0c6f7a0b5ed88p-20, // 1e-6 -5 ulp
+    0x1.4f8b588e368ebp-17, // 1e-5 -6 ulp
+    0x1.a36e2eb1c4325p-14, // 1e-4 -8 ulp
+    0x1.0624dd2f1a9fap-10, // 1e-3 -2 ulp
+    0x1.47ae147ae1478p-7, // 1e-2 -3 ulp
+    0x1.9999999999998p-4, // 1e-1 -2 ulp
+    0x1.0000000000000p+0, // 1e0 +0 ulp
+    0x1.4000000000000p+3, // 1e1 +0 ulp
+    0x1.8ffffffffffffp+6, // 1e2 -1 ulp
+    0x1.f3ffffffffffbp+9, // 1e3 -5 ulp
+    0x1.387fffffffffep+13, // 1e4 -2 ulp
+    0x1.869fffffffffap+16, // 1e5 -6 ulp
+    0x1.e847ffffffff7p+19, // 1e6 -9 ulp
+    0x1.312cffffffffbp+23, // 1e7 -5 ulp
+    0x1.7d783fffffffap+26, // 1e8 -6 ulp
+    0x1.dcd64ffffffeep+29, // 1e9 -18 ulp
+    0x1.2a05f1ffffff6p+33, // 1e10 -10 ulp
+    0x1.74876e7fffff3p+36, // 1e11 -13 ulp
+    0x1.d1a94a1ffffefp+39, // 1e12 -17 ulp
+    0x1.2309ce53ffff6p+43, // 1e13 -10 ulp
+    0x1.6bcc41e8ffff4p+46, // 1e14 -12 ulp
+    0x1.c6bf52633fff0p+49, // 1e15 -16 ulp
+    0x1.1c37937e07ff6p+53, // 1e16 -10 ulp
+    0x1.6345785d89fe7p+56, // 1e17 -25 ulp
+    0x1.bc16d674ec7e0p+59, // 1e18 -32 ulp
+    0x1.158e460913cecp+63, // 1e19 -20 ulp
+    0x1.5af1d78b58c28p+66, // 1e20 -24 ulp
+    0x1.b1ae4d6e2ef31p+69, // 1e21 -31 ulp
+    0x1.0f0cf064dd57fp+73, // 1e22 -19 ulp
+};
