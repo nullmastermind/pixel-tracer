@@ -1,0 +1,67 @@
+---
+name: trace-remaster
+description: Trace an image with pixel-tracer, then remaster the result into a detailed, clean SVG.
+argument-hint: <image> [wishes]
+disable-model-invocation: true
+---
+
+Input: $ARGUMENTS (an image path, then any wishes; ask for the path if it is missing).
+
+**Remaster** the image, as a studio remasters an old game sprite: the composition, poses and palette stay, and every part gains the form, material and light that the source had no pixels for. The bar is `probe/demo/in/cards.png` → `probe/demo/out/cards-hd.svg`. A flat, tidied copy of the pixels falls short of it.
+
+Two files come out, beside the input unless the user names a place: `<name>.svg` (the trace) and `<name>-hd.svg` (the remaster). When either name is taken, pick a free one. Scratch files go in a temp directory.
+
+## 1. Trace
+
+Run `zig-out/bin/pixel-tracer --no-image <image> <name>.svg`, building it first if it is missing (README, Build). It reads PNG only, so convert other formats into the temp directory.
+
+Then make the first sheet, and open it:
+
+    python .claude/skills/trace-remaster/scripts/compare.py <image.png> <sheet.png> <name>.svg
+
+The sheet is how you read a trace; the file itself runs to hundreds of KB of overlapping blobs.
+
+Done when you have seen source and trace side by side.
+
+## 2. Inventory
+
+Zoom in with `--crop X,Y,W,H` until single art pixels are countable (in upscaled pixel art, one art pixel is a block of file pixels), and list every **part**, back to front: what the object is, its corner coordinates in source pixels, its colors, and what touches or covers it. Note the direction of the light.
+
+Name each part as a real thing ("leather corner with a rivet", rather than "brown triangle"), because the name is what tells you which detail belongs there. Where the pixels allow several readings, lettering above all, pick the likeliest and mark it as a **guess**.
+
+Backdrop, light rim and the shadow cast on the backdrop are left out of the remaster, unless the user wants them; shadows of one part on another stay.
+
+Done when every cluster of pixels belongs to a part or to the backdrop.
+
+## 3. Remaster
+
+Choose per part what the trace is worth. Where its contour is smooth and true, as in logos and larger art, lift that path and build on it. Where it is a blur of blobs, as in small sprites, draw the part anew from the inventory coordinates.
+
+Set the viewBox to the source size times a round factor (56x56 → `0 0 560 560`), so inventory coordinates carry over. Write the SVG from a generator script in the temp directory: page edges, stitches and grain come from seeded loops, and later fixes are one-line edits.
+
+Give each part all four:
+
+- **Form**: gradients that turn it round or give it thickness, following the one light direction.
+- **Material**: what its surface is made of, such as grain, sheets, stitches, brush marks, wear.
+- **Edge**: an outline in keeping with the source's, a rim light on the lit side, a contact shadow where it meets its neighbour.
+- **Feature**: the detail a real one has, such as fingers on a hand or ribs on a spine.
+
+Keep it portable: paths, gradients, clipPaths and `<use>`, with lettering drawn as paths. Large soft shadows are gradients; small ones are 8 to 20 offset copies at 3% to 8% opacity, since fainter layers shift the hue in Chrome. Reuse repeated shapes through `<use>`: the cards example is 51 KB. Group parts under readable `id`s.
+
+Done when every inventory part is drawn with its four.
+
+## 4. Compare
+
+Render a sheet of source and remaster, then one crop per part, and look at each. Fix and render again until a full round shows none of these:
+
+- a part missing, or off its source position or pose
+- a part that still reads as flat next to its neighbours
+- gaps at joints (wrists, corners), slivers between adjacent tones, shapes poking out of their outline
+- glows with a visible edge, shadows in visible steps
+- on the small white and black previews: a light rim, or a silhouette that no longer reads
+
+Done after a round of crops covering every part that needed no fix.
+
+## 5. Hand over
+
+Tell the user where both files are, which details you invented, and each guess, so they can correct it.
