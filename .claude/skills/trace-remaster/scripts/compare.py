@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a source PNG beside SVGs drawn from it, as one PNG to look at.
+"""Render a source PNG beside SVGs (or PNGs) made from it, as one PNG to look at.
 
     compare.py source.png sheet.png [a.svg b.svg ...] [--crop X,Y,W,H]
 
@@ -67,6 +67,8 @@ def main():
         if not path.is_file():
             sys.exit(f"compare.py: {path} not found")
     for path in args.svg:
+        if path.suffix.lower() != ".svg":
+            continue
         try:
             ET.parse(path)
         except ET.ParseError as err:
@@ -92,7 +94,7 @@ def main():
         body.append(
             f'<div style="left:{left}px;top:{top}px;width:{pw}px;height:{ph}px;overflow:hidden">'
             f'<img src="{html.escape(path.resolve().as_uri())}" style="left:{-x * scale}px;top:{-y * scale}px;'
-            f'width:{width * scale}px;height:{height * scale}px;{"image-rendering:pixelated" if i == 0 else ""}">'
+            f'width:{width * scale}px;height:{height * scale}px;{"image-rendering:pixelated" if i == 0 or path.suffix.lower() != ".svg" else ""}">'
         )
         if i == 0:
             body += [f'<div style="left:{p}px;top:0;width:1px;height:100%;background:#0036"></div>' for _, p in ticks(x, w)]

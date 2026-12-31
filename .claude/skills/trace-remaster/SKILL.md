@@ -9,11 +9,27 @@ Input: $ARGUMENTS (an image path, then any wishes; ask for the path if it is mis
 
 **Remaster** the image, as a studio remasters an old game sprite: the composition, poses and palette stay, and every part gains the form, material and light that the source had no pixels for. The bar is `probe/demo/in/cards.png` → `probe/demo/out/cards-hd.svg`. A flat, tidied copy of the pixels falls short of it.
 
-Two files come out, beside the input unless the user names a place: `<name>.svg` (the trace) and `<name>-hd.svg` (the remaster). When either name is taken, pick a free one. Scratch files go in a temp directory.
+The files come out beside the input unless the user names a place: `<name>.svg` (the trace), `<name>-hd.svg` (the remaster), and `<name>-grid.png` when the pixel grid needed repair. When a name is taken, pick a free one. Scratch files go in a temp directory.
 
-## 1. Trace
+## 1. Grid
 
-Run `zig-out/bin/pixel-tracer --no-image <image> <name>.svg`, building it first if it is missing (README, Build). It reads PNG only, so convert other formats into the temp directory.
+Pixel art that was resized by a fraction, blurred, saved as JPEG or generated has an **off-grid** lattice: cells of uneven size, with smeared edges. The tracer would follow every flaw, so repair it first:
+
+    python .claude/skills/trace-remaster/scripts/regrid.py <image> <name>-grid.png
+
+Look at the image as well, since the verdict only measures edges:
+
+- `off-grid`, and it is pixel art: compare the two with `compare.py <image.png> <sheet.png> <name>-grid.png`. When every detail came through, the repaired file is **the image** in all later steps. Otherwise rerun with `--cell`.
+- `off-grid`, but it is a photo, logo or painting: delete the repaired file and keep the original.
+- `native` or `on-grid`: keep the original. When you can see blocks that the verdict missed, measure one on a crop and rerun with `--cell`.
+
+Art that mixes several pixel sizes has no single grid; use the size of the finest detail that matters.
+
+Done when the image you will trace is one whose cells you have seen to be even, or is not pixel art.
+
+## 2. Trace
+
+Run `zig-out/bin/pixel-tracer --no-image <image> <name>.svg`, building it first if it is missing (README, Build). The tracer and `compare.py` read PNG only, so convert other formats into the temp directory.
 
 Then make the first sheet, and open it:
 
@@ -23,7 +39,7 @@ The sheet is how you read a trace; the file itself runs to hundreds of KB of ove
 
 Done when you have seen source and trace side by side.
 
-## 2. Inventory
+## 3. Inventory
 
 Zoom in with `--crop X,Y,W,H` until single art pixels are countable (in upscaled pixel art, one art pixel is a block of file pixels), and list every **part**, back to front: what the object is, its corner coordinates in source pixels, its colors, and what touches or covers it. Note the direction of the light.
 
@@ -33,7 +49,7 @@ Backdrop, light rim and the shadow cast on the backdrop are left out of the rema
 
 Done when every cluster of pixels belongs to a part or to the backdrop.
 
-## 3. Remaster
+## 4. Remaster
 
 Choose per part what the trace is worth. Where its contour is smooth and true, as in logos and larger art, lift that path and build on it. Where it is a blur of blobs, as in small sprites, draw the part anew from the inventory coordinates.
 
@@ -50,7 +66,7 @@ Keep it portable: paths, gradients, clipPaths and `<use>`, with lettering drawn 
 
 Done when every inventory part is drawn with its four.
 
-## 4. Compare
+## 5. Compare
 
 Render a sheet of source and remaster, then one crop per part, and look at each. Fix and render again until a full round shows none of these:
 
@@ -62,6 +78,6 @@ Render a sheet of source and remaster, then one crop per part, and look at each.
 
 Done after a round of crops covering every part that needed no fix.
 
-## 5. Hand over
+## 6. Hand over
 
-Tell the user where both files are, which details you invented, and each guess, so they can correct it.
+Tell the user where the files are, whether the grid was repaired and from what cell size, which details you invented, and each guess, so they can correct it.
