@@ -1,21 +1,52 @@
 # pixel-tracer
 
-Traces a PNG image to a multi-color SVG. A command line program in plain Zig,
-without dependencies, that replaces the `selection-trace` action of
-[inkscape-for-trace](https://github.com/nullmastermind/inkscape-for-trace) and
-writes the same file, byte for byte.
+Turns a small or blocky PNG into a detailed, clean SVG. Open this repository in
+[Claude Code](https://claude.com/claude-code) and run:
+
+    /trace-remaster path/to/image.png
 
 | | in | out |
 |---|---|---|
-| Sprite, 56x56 | <img src="probe/demo/in/cards.png" width="200"> | <img src="probe/demo/out/cards.svg" width="200"> |
-| Large pixels, transparent | <img src="probe/demo/in/mushroom.png" width="200"> | <img src="probe/demo/out/mushroom.svg" width="200"> |
-| Logo, soft edges | <img src="probe/demo/in/logo.png" width="200"> | <img src="probe/demo/out/logo.svg" width="200"> |
-| Gradients | <img src="probe/demo/in/sunset.png" width="200"> | <img src="probe/demo/out/sunset.svg" width="200"> |
-| The same in 8 colors | <img src="probe/demo/in/sunset.png" width="200"> | <img src="probe/demo/out/sunset-8.svg" width="200"> |
+| Sprite, 56x56 | <img src="probe/demo/in/cards.png" width="300"> | <img src="probe/demo/out/cards-hd.svg" width="300"> |
+| Large pixels, 16x16 | <img src="probe/demo/in/mushroom.png" width="300"> | <img src="probe/demo/out/mushroom-hd.svg" width="300"> |
+| Logo, 160x160 | <img src="probe/demo/in/logo.png" width="300"> | <img src="probe/demo/out/logo-hd.svg" width="300"> |
+| Scene, 320x200 | <img src="probe/demo/in/sunset.png" width="300"> | <img src="probe/demo/out/sunset-hd.svg" width="300"> |
 
-`probe/demo/run.sh` has the commands and writes the files again.
+The skill traces the image with the program in this repository, studies the
+trace beside the source, and then draws every part again with form, material and
+light, comparing the two until they match. The result is a redrawing: details
+that the source has no pixels for, such as the lettering on the book, are
+Claude's reading of it. It ends with a list of them, so you can correct any.
 
-## Speed
+## Use
+
+1. Install [Claude Code](https://claude.com/claude-code), Zig 0.17.1, Python
+   with `pip install numpy opencv-python pillow`, and Chrome or Edge.
+2. Clone the repository and start Claude Code in it:
+
+       git clone https://github.com/nullmastermind/pixel-tracer
+       cd pixel-tracer
+       claude
+
+3. Type `/trace-remaster`, the path of the image, and any wishes:
+
+       /trace-remaster art/sword.png keep the outline thin, no background
+
+`<name>.svg` (the plain trace) and `<name>-hd.svg` (the remaster) are written
+beside the image. To change something, just say so in the same session. Claude
+builds the program itself when it is missing.
+
+## The tracer
+
+The program underneath is a command line tracer in plain Zig, without
+dependencies. It replaces the `selection-trace` action of
+[inkscape-for-trace](https://github.com/nullmastermind/inkscape-for-trace) and
+writes the same file, byte for byte. You need it on its own only for that: a
+plain trace follows the pixels as they are and gives soft edges a light rim, see
+[cards.svg](probe/demo/out/cards.svg). `probe/demo/run.sh` writes the plain
+traces of the pictures above.
+
+### Speed
 
 Both programs in the same Linux container, i9-11900K (8 cores, 16 threads),
 settings `256,false,true,true,4,1.0,0.20`:
@@ -29,7 +60,7 @@ settings `256,false,true,true,4,1.0,0.20`:
 
 Peak memory for the third one: 1293 MB and 270 MB.
 
-## Build
+### Build
 
 Needs Zig 0.17.1.
 
@@ -39,7 +70,7 @@ Needs Zig 0.17.1.
 The program is `zig-out/bin/pixel-tracer`. For Linux from another system, add
 `-Dtarget=x86_64-linux-musl`; the result runs on any distribution.
 
-## Use
+### Command line
 
 The Inkscape command works as it is, only the program name changes:
 
@@ -74,10 +105,10 @@ Good to know:
 - By default the SVG contains the original PNG below the paths, as Inkscape's
   does. Use `--no-image` for paths only, and a smaller file.
 - With few colors the dropped "background" can be a visible part of the picture,
-  such as the sun in the 8 color example. `--keep-background` prevents that.
+  such as the sun in [sunset-8.svg](probe/demo/out/sunset-8.svg). `--keep-background` prevents that.
 - Transparent pixels are blended with white, so soft edges get a light rim.
 
-## Differences from Inkscape
+### Differences from Inkscape
 
 - Input is PNG only.
 - When an image needs fewer colors than asked for, Inkscape compares pixels with
