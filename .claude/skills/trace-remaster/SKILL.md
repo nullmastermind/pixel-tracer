@@ -9,7 +9,7 @@ Input: $ARGUMENTS (an image path, then any wishes; ask for the path if it is mis
 
 **Remaster** the image, as a studio remasters an old game sprite: the composition, poses and palette stay, and every part gains the form, material and light that the source had no pixels for. The bar is `probe/demo/in/cards.png` → `probe/demo/out/cards-hd.svg`. A flat, tidied copy of the pixels falls short of it.
 
-The files come out beside the input unless the user names a place: `<name>.svg` (the trace), `<name>-hd.svg` (the remaster), and `<name>-grid.png` when the pixel grid needed repair. When a name is taken, pick a free one. Scratch files go in a temp directory.
+The files come out beside the input unless the user names a place: `<name>.svg` (the trace), `<name>-hd.svg` (the remaster), and `<name>-grid.png` when the pixel grid needed repair. When a name is taken, pick a free one. Scratch files go in a temp directory, except the generator script (step 4).
 
 ## 1. Grid
 
@@ -53,7 +53,7 @@ Done when every cluster of pixels belongs to a part or to the backdrop.
 
 Choose per part what the trace is worth. Where its contour is smooth and true, as in logos and larger art, lift that path and build on it. Where it is a blur of blobs, as in small sprites, draw the part anew from the inventory coordinates.
 
-Set the viewBox to the source size times a round factor (56x56 → `0 0 560 560`), so inventory coordinates carry over. Write the SVG from a generator script in the temp directory: page edges, stitches and grain come from seeded loops, and later fixes are one-line edits.
+Set the viewBox to the source size times a round factor (56x56 → `0 0 560 560`), so inventory coordinates carry over. Write the SVG from a generator script, `work/<name>/gen.py` (git ignores `work/`): page edges, stitches and grain come from seeded loops, and later fixes are one-line edits, also in a later session.
 
 Give each part all four:
 
@@ -68,7 +68,7 @@ Done when every inventory part is drawn with its four.
 
 ## 5. Compare
 
-Render a sheet of source and remaster, then one crop per part, and look at each. Fix and render again until a full round shows none of these:
+Render a sheet of source and remaster, then crops of every part, and look at each. Repeat `--crop` to put several on one sheet; add `--no-source` where position is already settled. Fix and render again until a full round shows none of these:
 
 - a part missing, or off its source position or pose
 - a part that still reads as flat next to its neighbours
@@ -76,8 +76,8 @@ Render a sheet of source and remaster, then one crop per part, and look at each.
 - glows with a visible edge, shadows in visible steps
 - on the small white and black previews: a light rim, or a silhouette that no longer reads
 
-Done after a round of crops covering every part that needed no fix.
+Done when one round, rendered after the last edit, covers every part of every distinct drawing and needs no fix. An edit during the round, however small, starts a new one.
 
 ## 6. Hand over
 
-Tell the user where the files are, whether the grid was repaired and from what cell size, which details you invented, and each guess, so they can correct it.
+Tell the user where the files and the generator script are, whether the grid was repaired and from what cell size, which details you invented, and each guess, so they can correct it.
