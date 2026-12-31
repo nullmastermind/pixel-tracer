@@ -7,24 +7,33 @@ Rulers and --crop are in source pixels, whatever the viewBox of the SVGs.
 Repeat --crop to get several crops on one sheet; --no-source leaves out the
 source panel, which gives the others more room.
 Without --crop, a row below shows each SVG small, on white and on black.
+Also checks the structure of each SVG: ids used twice, references to nothing, and
+elements outside the portable set. Problems are listed after the sheet, and exit with 1.
 Needs Chrome, Chromium or Edge; set BROWSER_BIN if it is not found.
 """
 import argparse
 import html
 import math
 import os
+import re
 import shutil
 import struct
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from collections import Counter
 from pathlib import Path
 
 PANEL = 900  # longest side of a panel, in screen pixels
 SHEET = 1900  # longest side of a sheet with several crops
 RULER = 26
 GAP = 14
+SVG = "{http://www.w3.org/2000/svg}"
+PORTABLE = set(
+    "svg g defs symbol use path rect circle ellipse line polyline polygon clipPath "
+    "linearGradient radialGradient stop title desc metadata".split()
+)
 THUMBS = (("#fff", 64), ("#fff", 160), ("#111", 64), ("#111", 160))
 
 
@@ -52,6 +61,29 @@ def png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
+def problems(root):
+    """What is wrong with the structure of an SVG, though it may still render here."""
+    ids, refs, foreign = Counter(), set(), Counter()
+    for el in root.iter():
+        if not isinstance(el.tag, str):
+            continue
+        if el.tag.startswith(SVG) and el.tag[len(SVG):] not in PORTABLE:
+            foreign[el.tag[len(SVG):]] += 1
+        for name, value in el.attrib.items():
+            if name == "id":
+                ids[value] += 1
+            elif name.endswith("href"):
+                refs.add(value)
+            elif name != "d":
+                refs.update(re.findall(r"""url\(\s*["']?([^"')\s]+)""", value))
+    found = [
+        ("ids used more than once", [i for i, n in ids.items() if n > 1]),
+        ("references to nothing in the file", sorted(r for r in refs if r[:1] != "#" or r[1:] not in ids)),
+        ("elements that are not portable", [f"<{tag}> x{n}" for tag, n in foreign.items()]),
+    ]
+    return [f"{len(items)} {what}: {', '.join(i[:60] for i in items[:5])}" for what, items in found if items]
+
+
 def nice_step(length):
     raw = max(1, length / 14)
     power = 10 ** math.floor(math.log10(raw))
@@ -77,11 +109,12 @@ def main():
     for path in [args.source, *args.svg]:
         if not path.is_file():
             sys.exit(f"compare.py: {path} not found")
+    faults = []
     for path in args.svg:
         if path.suffix.lower() != ".svg":
             continue
         try:
-            ET.parse(path)
+            faults += [f"compare.py: {path}: {p}" for p in problems(ET.parse(path).getroot())]
         except ET.ParseError as err:
             sys.exit(f"compare.py: {path} is not valid XML: {err}")
     if args.sheet.suffix.lower() != ".png" or args.sheet.resolve() == args.source.resolve():
@@ -168,6 +201,8 @@ def main():
     if not args.sheet.is_file():
         sys.exit(f"compare.py: the browser wrote no image\n{run.stderr}")
     print(f"{args.sheet}: {total_w}x{total_h}, 1 source pixel = {', '.join(dict.fromkeys(scales))} screen pixels")
+    if faults:
+        sys.exit("\n".join(faults))
 
 
 if __name__ == "__main__":
