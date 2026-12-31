@@ -29,9 +29,19 @@ uninitialized palette entries. With the plain `inkscape` some images differ, see
 "Differences from Inkscape" in the README. An image that takes Inkscape more than
 5 minutes is skipped; `docker exec -e LIMIT=3000 ...` raises that.
 
+## When something differs
+
+The skill in `.claude/skills/fix-mismatch` leads from a differing image to the
+cause. Faults that were fixed stay in `probe/regress`, with the original's
+output, so this needs no Docker:
+
+    python probe/compare.py probe/regress
+
+The folder appears with the first such fault.
+
 ## Last results
 
-31 December 2026, against `inkscape-patched`:
+31 December 2026, commit `2f99424` against `inkscape-patched`:
 
 - 1500 random images up to 200x200 (seeds 1 to 6): all equal.
 - 8 large images, up to 4096x2160, one with 7.6 million nodes: all equal.
