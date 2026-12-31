@@ -96,5 +96,15 @@ Good to know:
 
 ## License
 
-GPL-2.0-or-later (see [LICENSE](LICENSE)), as the tracing code is ported from
-Inkscape and from potrace by Peter Selinger.
+GPL-2.0-or-later (see [LICENSE](LICENSE)). The tracing code is a port to Zig,
+made in 2026, of code under the same license:
+
+- `src/potrace.zig`: potrace 1.16, Copyright (C) 2001-2019 Peter Selinger
+- `src/quantize.zig`, `src/trace.zig`: Inkscape, Copyright (C) 2004-2006
+  Bob Jamison, Stéphane Gimenez
+- `src/svg_path.zig`: Inkscape, Copyright 2008 Jasper van de Gronde,
+  2013 Tavmjong Bah, 2018 the Inkscape authors
+
+The agent skills listed in `skills-lock.json`, in `.agents/skills` and copied to
+`.claude/skills`, are from [mattpocock/skills](https://github.com/mattpocock/skills)
+under the [MIT license](.agents/skills/LICENSE).
